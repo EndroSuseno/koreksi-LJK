@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Print CSS Stylesheet */
+@media print {
+  /* Hide typical interactive page elements */
+  header, 
+  footer, 
+  button, 
+  select, 
+  input, 
+  .print\:hidden,
+  [id^="btn-"],
+  #btn-back-from-template,
+  #btn-print-ljk,
+  #ljk-generator > div,
+  .max-w-4xl {
+    display: none !important;
+  }
+
+  body, html {
+    background: white !important;
+    color: black !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Force background colors to print exactly */
+  .bg-slate-50, .bg-slate-50\/50, .bg-slate-50\/20, .bg-indigo-50 {
+    background-color: transparent !important;
+  }
+
+  .border, .border-2 {
+    border-color: #334155 !important; /* Force darker slate-700 borders for high contrast photocopies */
+  }
+
+  /* Remove borders and shadows of wrappers when printing */
+  .print\:border-0 {
+    border: 0 !important;
+  }
+
+  .print\:shadow-none {
+    box-shadow: none !important;
+  }
+
+  .print\:p-0 {
+    padding: 0 !important;
+  }
+
+  .print\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  .print\:gap-2 {
+    gap: 0.5rem !important;
+  }
+}

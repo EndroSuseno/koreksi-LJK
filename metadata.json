@@ -1,0 +1,10 @@
+{
+  "name": "Koreksi LJK",
+  "description": "Aplikasi otomatis koreksi lembar jawab pilihan ganda (LJK) menggunakan kamera scan dan upload file bertenaga AI.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
