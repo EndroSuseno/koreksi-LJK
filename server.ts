@@ -151,12 +151,20 @@ app.post("/api/grade", async (req, res) => {
       throw lastError || new Error("Semua model AI sedang sibuk. Silakan coba sesaat lagi.");
     }
 
-    const textResult = response.text;
+    let textResult = response.text;
     if (!textResult) {
       throw new Error("Gemini API returned an empty response.");
     }
 
-    const jsonResult = JSON.parse(textResult.trim());
+    textResult = textResult.trim();
+    // Strip markdown formatting if any fallback model returned it
+    if (textResult.startsWith("```")) {
+      textResult = textResult.replace(/^```(?:json)?\s*/i, "");
+      textResult = textResult.replace(/\s*```$/i, "");
+      textResult = textResult.trim();
+    }
+
+    const jsonResult = JSON.parse(textResult);
     return res.json(jsonResult);
   } catch (error: any) {
     console.error("Error in /api/grade endpoint:", error);

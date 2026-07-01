@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import { UploadCloud, FileText, CheckCircle2, AlertCircle, RefreshCw, Trash2, Play } from "lucide-react";
 import { StudentAnswer, StudentGrade } from "../types";
+import { compressImage } from "../utils/imageCompressor";
 
 interface BulkUploaderProps {
   questionCount: number;
@@ -105,7 +106,8 @@ export default function BulkUploader({
       updateItemStatus(item.id, "reading", 20);
 
       try {
-        const base64Data = await readFileAsBase64(item.file);
+        // Compress and resize image on the client side before uploading to prevent payload limits
+        const base64Data = await compressImage(item.file);
         
         // Set status to grading
         updateItemStatus(item.id, "grading", 50);
@@ -117,7 +119,7 @@ export default function BulkUploader({
           },
           body: JSON.stringify({
             imageBase64: base64Data,
-            mimeType: item.file.type,
+            mimeType: "image/jpeg", // Always compressed to jpeg
             questionCount,
             maxOptions,
             answerKey,
@@ -125,8 +127,24 @@ export default function BulkUploader({
         });
 
         if (!response.ok) {
-          const errData = await response.json();
-          throw new Error(errData.error || "Gagal memproses gambar LJK.");
+          let errMsg = "Gagal memproses gambar LJK.";
+          try {
+            const contentType = response.headers.get("content-type");
+            if (contentType && contentType.includes("application/json")) {
+              const errData = await response.json();
+              errMsg = errData.error || errMsg;
+            } else {
+              const rawText = await response.text();
+              if (rawText && rawText.length < 200) {
+                errMsg = rawText;
+              } else {
+                errMsg = `Kesalahan server (${response.status}): Silakan coba beberapa saat lagi atau hubungi admin.`;
+              }
+            }
+          } catch (e) {
+            errMsg = `Kesalahan server (${response.status})`;
+          }
+          throw new Error(errMsg);
         }
 
         const data = await response.json();

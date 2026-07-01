@@ -23,6 +23,7 @@ import {
 import { ExamSession, StudentGrade, StudentAnswer } from "../types";
 import CameraScanner from "./CameraScanner";
 import BulkUploader from "./BulkUploader";
+import { compressImage } from "../utils/imageCompressor";
 
 interface SessionDetailProps {
   session: ExamSession;
@@ -125,13 +126,17 @@ export default function SessionDetail({
     setErrorMessage(null);
 
     try {
+      // Compress and resize the camera captured base64 string to keep payload small and fast
+      const compressedBase64 = await compressImage(imageBase64);
+
       const response = await fetch("/api/grade", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          imageBase64,
+          imageBase64: compressedBase64,
+          mimeType: "image/jpeg",
           questionCount: session.questionCount,
           maxOptions: session.maxOptions,
           answerKey: session.answerKey,
@@ -139,8 +144,24 @@ export default function SessionDetail({
       });
 
       if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.error || "Gagal memproses gambar LJK.");
+        let errMsg = "Gagal memproses gambar LJK.";
+        try {
+          const contentType = response.headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
+            const errData = await response.json();
+            errMsg = errData.error || errMsg;
+          } else {
+            const rawText = await response.text();
+            if (rawText && rawText.length < 200) {
+              errMsg = rawText;
+            } else {
+              errMsg = `Kesalahan server (${response.status}): Silakan coba beberapa saat lagi atau hubungi admin.`;
+            }
+          }
+        } catch (e) {
+          errMsg = `Kesalahan server (${response.status})`;
+        }
+        throw new Error(errMsg);
       }
 
       const data = await response.json();
