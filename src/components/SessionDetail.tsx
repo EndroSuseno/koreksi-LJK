@@ -264,13 +264,14 @@ export default function SessionDetail({
   const handleExportCSV = () => {
     // Generate headers with dynamic columns for each question
     let csvContent = "\uFEFF"; // UTF-8 BOM
+    csvContent += "sep=;\n"; // Force Excel to use semicolon separator to properly split columns (e.g. Indonesian regional settings)
     
-    const headers = ["No", "Nama Siswa", "NISN/ID"];
+    const headers = ["Nomor Urut", "Nama", "Nomor Induk"];
     for (let q = 1; q <= session.questionCount; q++) {
-      headers.push(`Soal ${q}`);
+      headers.push(`s${q}`);
     }
-    headers.push("Benar", "Salah", "Kosong", "Nilai Akhir", "Status Kelulusan");
-    csvContent += headers.join(",") + "\n";
+    headers.push("Benar", "Salah", "Kosong", "Nilai Akhir", "Status");
+    csvContent += headers.join(";") + "\n";
 
     session.grades.forEach((g, idx) => {
       const row = [
@@ -286,7 +287,7 @@ export default function SessionDetail({
       }
       
       row.push(g.correctCount, g.wrongCount, g.emptyCount, g.score, `"${g.status}"`);
-      csvContent += row.join(",") + "\n";
+      csvContent += row.join(";") + "\n";
     });
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
